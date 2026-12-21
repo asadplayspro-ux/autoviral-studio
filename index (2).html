@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AutoViral AI Studio Pro</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #06060b; color: #fff; min-height: 100vh; display: flex; flex-direction: column;
+    }
+    header {
+      border-bottom: 1px solid #1e293b; background: #0c0c15; position: sticky; top: 0; z-index: 50; padding: 12px 16px;
+    }
+    .nav-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo-badge { width: 34px; height: 34px; border-radius: 8px; background: #facc15; color: #000; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+    .brand h1 { font-size: 16px; font-weight: 800; }
+    .brand h1 span { color: #facc15; }
+    .nav-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+    button { cursor: pointer; border: none; font-family: inherit; transition: 0.15s; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-dark { background: #1e293b; color: #fff; border: 1px solid #334155; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 600; }
+    .btn-amber { background: #facc15; color: #000; padding: 7px 14px; border-radius: 9px; font-size: 12px; font-weight: 800; }
+    .btn-indigo { background: #4f46e5; color: #fff; padding: 10px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+    .btn-green { background: #059669; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    .btn-red { background: #b91c1c; color: #fff; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    main { max-width: 1200px; width: 100%; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .card { background: #0e0e18; border: 1px solid #1e293b; border-radius: 14px; padding: 15px; }
+    .card-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+    .label { font-size: 11px; font-weight: 800; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.05em; }
+    .badge { font-size: 11px; padding: 3px 9px; border-radius: 99px; background: rgba(250,204,21,0.12); color: #facc15; }
+    .badge.ok { background: rgba(16,185,129,0.15); color: #34d399; }
+    .acc-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .acc-chip { background: #07070d; border: 1px solid #283548; border-radius: 9px; padding: 6px 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
+    .acc-chip.active { border-color: #facc15; background: rgba(250,204,21,0.08); }
+    .fmt-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .fmt-btn { background: #07070d; color: #94a3b8; border: 1px solid #334155; padding: 7px 12px; border-radius: 9px; font-size: 12px; font-weight: 700; }
+    .fmt-btn.active { border-color: #facc15; color: #facc15; background: rgba(250,204,21,0.12); }
+    .niche-row { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 10px; }
+    input, textarea, select { width: 100%; background: #07070d; border: 1px solid #334155; border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 13px; font-family: inherit; }
+    input:focus, textarea:focus, select:focus { outline: none; border-color: #facc15; }
+    .studio { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; align-items: start; }
+    .canvas-wrap { position: relative; width: 100%; max-width: 290px; margin: 0 auto; border-radius: 14px; overflow: hidden; border: 2px solid #1e293b; background: #07070d; }
+    .canvas-wrap.wide { max-width: 100%; }
+    canvas { width: 100%; height: auto; display: block; }
+    .pill { position: absolute; top: 10px; right: 10px; background: rgba(14,14,24,0.9); color: #facc15; border: 1px solid rgba(250,204,21,0.4); font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 99px; }
+    .rec { position: absolute; top: 10px; left: 10px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 900; padding: 3px 8px; border-radius: 99px; }
+    .hidden { display: none !important; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+    .score-box { background: #07070d; border: 1px solid #1e293b; border-radius: 10px; padding: 10px; text-align: center; }
+    .score-box.best { border-color: #facc15; background: rgba(250,204,21,0.06); }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal { background: #0e0e18; border: 1px solid #334155; border-radius: 14px; padding: 18px; max-width: 440px; width: 100%; }
+    .q-item { background: #07070d; border: 1px solid #1e293b; border-radius: 9px; padding: 8px 10px; display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 12px; }
+    @media (max-width: 820px) { .studio, .niche-row, .grid-3 { grid-template-columns: 1fr; } .grid-4 { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div id="lockScreen" class="modal-bg hidden" style="z-index:200; background:#05050a;">
+    <div class="modal" style="text-align:center; max-width:340px;">
+      <div class="logo-badge" style="margin:0 auto 10px;">🔒</div>
+      <h2 style="font-size:17px; margin-bottom:6px;">Security PIN Lock</h2>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:12px;">Apna PIN enter karein</p>
+      <input id="pinInput" type="password" placeholder="Enter PIN" style="text-align:center; letter-spacing:4px; margin-bottom:10px;" />
+      <button onclick="unlockApp()" class="btn-amber" style="width:100%; padding:10px;">Unlock</button>
+    </div>
+  </div>
+
+  <header>
+    <div class="nav-inner">
+      <div class="brand">
+        <div class="logo-badge">AI</div>
+        <div>
+          <h1>AutoViral <span>Studio Pro</span></h1>
+          <p style="font-size:11px; color:#94a3b8;">Multi-Account • Non-Repeating Topics • Unlimited Length</p>
+        </div>
+      </div>
+      <div class="nav-btns">
+        <button onclick="toggleModal('oauthModal')" class="btn-dark">🔗 Auto-Upload OAuth</button>
+        <button onclick="setupPin()" class="btn-dark" id="pinBtn">🔒 Set PIN</button>
+        <button onclick="syncDevices()" class="btn-dark">🔄 Sync</button>
+        <button onclick="toggleModal('apiModal')" class="btn-amber">⚙️ Free AI Key</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <span class="label">Connected Accounts</span>
+          <span id="histCount" style="font-size:11px; color:#64748b; margin-left:6px;">• 0 Used Topics Blocked</span>
+        </div>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <span id="apiBadge" class="badge">Demo Mode</span>
+          <button onclick="addAccount()" class="btn-amber" style="padding:4px 9px; font-size:11px;">+ Add Account</button>
+        </div>
+      </div>
+      <div id="accList" class="acc-list"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 style="font-size:15px; font-weight:800;">1. Niche & Non-Repeating Viral Topic</h2>
+          <p style="font-size:11px; color:#94a3b8;">Har baar bilkul naya topic milega — purane topics repeat nahi honge</p>
+        </div>
+        <button onclick="resetHistory()" class="btn-dark" style="font-size:11px; padding:4px 9px;">🗑️ Clear History</button>
+      </div>
+      <div class="fmt-bar">
+        <button id="btnShort" onclick="setFormat('short')" class="fmt-btn active">📱 Short / Reel (9:16)</button>
+        <button id="btnLong" onclick="setFormat('long')" class="fmt-btn">🖥️ YouTube Long-Form (16:9)</button>
+        <select id="lenMode" style="width:auto; min-width:190px;">
+          <option value="auto">Length: Auto (Best Retention)</option>
+          <option value="medium">Detailed (1 - 2 Mins)</option>
+          <option value="deep">Long Explainer (3 - 6+ Mins)</option>
+          <option value="custom">Meri Custom Script</option>
+        </select>
+      </div>
+      <div class="niche-row">
+        <select id="nicheSel">
+          <option value="Finance & Money">💰 Finance & Money</option>
+          <option value="Business & Startups">🚀 Business & Startups</option>
+          <option value="AI & Tech Secrets">🤖 AI & Tech Secrets</option>
+          <option value="Psychology & Facts">🧠 Psychology & Facts</option>
+          <option value="Self-Improvement">🔥 Self-Improvement</option>
+          <option value="History & Mysteries">🏛️ History & Mysteries</option>
+        </select>
+        <div style="display:flex; gap:8px;">
+          <input id="topicInp" type="text" placeholder="Topic likhein ya 'Best Topic' dabayein..." />
+          <button onclick="findUniqueTopic()" id="topicBtn" class="btn-dark" style="white-space:nowrap; color:#facc15;">✨ Best Topic</button>
+        </div>
+        <button onclick="generateVideo()" id="genBtn" class="btn-amber" style="padding:11px;">🚀 Auto-Create</button>
+      </div>
+    </section>
+
+    <div class="studio">
+      <section class="card" style="display:flex; flex-direction:column; align-items:center;">
+        <div class="card-header" style="width:100%;">
+          <span class="label" style="color:#facc15;" id="studioTitle">● Dynamic Studio (9:16)</span>
+          <div style="display:flex; gap:6px;">
+            <button onclick="playVideo(true)" id="playBtn" class="btn-green">▶ Play + Voice</button>
+            <button onclick="stopVideo()" id="stopBtn" class="btn-red hidden">⏹ Stop</button>
+          </div>
+        </div>
+
+        <div id="canvasBox" class="canvas-wrap">
+          <canvas id="vidCanvas" width="540" height="960"></canvas>
+          <div id="recBadge" class="rec hidden">● RECORDING...</div>
+          <div id="scenePill" class="pill">Scene 1 / 1</div>
+        </div>
+
+        <div style="width:100%; display:flex; justify-content:space-between; font-size:11px; color:#94a3b8; margin-top:8px;">
+          <span id="durLabel">Length: ~15 sec (Unlimited)</span>
+          <span id="themeLabel">Theme: Spotlight Gold</span>
+        </div>
+
+        <div class="grid-2">
+          <button onclick="saveThumb()" class="btn-dark">🖼️ Save Thumbnail</button>
+          <button onclick="downloadVideo()" id="dlBtn" class="btn-indigo">🎬 Download Video</button>
+        </div>
+
+        <div style="width:100%; margin-top:10px; background:#07070d; border:1px solid #334155; border-radius:10px; padding:10px;">
+          <span class="label" style="color:#facc15;">✏️ Video Ready Hai — Koi Change Karna Hai?</span>
+          <div style="display:flex; gap:8px; margin-top:6px;">
+            <input id="revInp" type="text" placeholder="e.g. Stats x5 karo, English captions, aur emotional..." />
+            <button onclick="applyChange()" id="revBtn" class="btn-dark" style="white-space:nowrap; color:#facc15;">Apply</button>
+          </div>
+        </div>
+
+        <button onclick="approveUpload()" class="btn-amber" style="width:100%; margin-top:10px; padding:12px; font-weight:900;">
+          ✅ APPROVE & AUTO-UPLOAD
+        </button>
+      </section>
+
+      <div style="display:flex; flex-direction:column; gap:14px;">
+        <section class="card">
+          <div class="card-header">
+            <span class="label">📊 Platform Viral Score & Expected Avg</span>
+            <span id="bestHint" style="font-size:11px; color:#34d399; font-weight:700;">★ Best: YouTube</span>
+          </div>
+          <div class="grid-3" id="scoresGrid"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="label" style="color:#facc15;">🎙️ Unlimited Script (Har Scene Mein Theme & Pose Badlega)</span>
+            <button onclick="rebuildScenes()" class="btn-dark" style="padding:4px 9px; font-size:11px;">Update</button>
+          </div>
+          <textarea id="scriptBox" rows="5" oninput="rebuildScenes()"></textarea>
+          <div class="grid-4">
+            <div><span class="label">Badge</span><input id="inBadge" type="text" value="CONTRACT" oninput="drawFrame()" /></div>
+            <div><span class="label">Stat</span><input id="inMult" type="text" value="x3" oninput="drawFrame()" /></div>
+            <div><span class="label">Bar 1</span><input id="inBar1" type="text" value="ABHI" oninput="drawFrame()" /></div>
+            <div><span class="label">Bar 2</span><input id="inBar2" type="text" value="6 MAHINE" oninput="drawFrame()" /></div>
+          </div>
+          <div style="margin-top:8px;">
+            <span class="label">Main Hook Caption</span>
+            <input id="inCap" type="text" value="TEEN GUNA" oninput="drawFrame()" />
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <span class="label" style="color:#facc15;">🔥 Auto-Generated Title, Description & Tags</span>
+            <button onclick="copySEO()" class="btn-dark" style="padding:4px 9px; font-size:11px;">📋 Copy SEO</button>
+          </div>
+          <input id="seoTitle" type="text" style="margin-bottom:8px;" />
+          <textarea id="seoDesc" rows="3"></textarea>
+        </section>
+
+        <section class="card">
+          <span class="label">📁 Approved & Upload Queue</span>
+          <div id="queueBox" style="font-size:12px; color:#94a3b8; margin-top:6px;">Abhi koi video queue mein nahi hai.</div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="apiModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-header">
+        <h3 style="font-size:15px; font-weight:800;">⚙️ Free Gemini AI Setup</h3>
+        <button onclick="toggleModal('apiModal')" class="btn-dark" style="padding:3px 8px;">✕</button>
+      </div>
+      <p style="font-size:12px; color:#cbd5e1; margin-bottom:10px;">Google AI Studio (aistudio.google.com) se free API key lekar neeche paste karein:</p>
+      <input id="geminiKey" type="password" placeholder="AIzaSy..." style="margin-bottom:12px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="toggleModal('apiModal')" class="btn-dark">Close</button>
+        <button onclick="saveKey()" class="btn-amber">Save Key</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="oauthModal" class="modal-bg hidden">
+    <div class="modal">
+      <div class="card-header">
+        <h3 style="font-size:15px; font-weight:800;">🔗 Real Auto-Upload OAuth Token</h3>
+        <button onclick="toggleModal('oauthModal')" class="btn-dark" style="padding:3px 8px;">✕</button>
+      </div>
+      <p style="font-size:12px; color:#94a3b8; margin-bottom:10px;">YouTube Data API v3 OAuth Access Token lagayein taake Approve dabate hi video seedha upload ho:</p>
+      <input id="ytToken" type="password" placeholder="ya29.a0..." style="margin-bottom:12px;" />
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button onclick="toggleModal('oauthModal')" class="btn-dark">Close</button>
+        <button onclick="saveOAuth()" class="btn-amber">Save Token</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let fmt = 'short', animId = null, playing = false, recording = false, recorder = null, chunks = [];
+    let scenes = [], sceneIdx = 0, sceneStart = 0;
+    let accounts = JSON.parse(localStorage.getItem('av_accs') || '[]');
+    let usedTopics = JSON.parse(localStorage.getItem('av_used') || '[]');
+    let queue = JSON.parse(localStorage.getItem('av_queue') || '[]');
+
+    const themes = [
+      { name: 'Spotlight Gold', bg: '#08080e', spot: 'rgba(255,255,255,0.16)', hoodie: '#eab308', accent: '#facc15', bar2: '#22c55e' },
+      { name: 'Cyber Midnight', bg: '#050b18', spot: 'rgba(56,189,248,0.18)', hoodie: '#3b82f6', accent: '#38bdf8', bar2: '#06b6d4' },
+      { name: 'Emerald Wealth', bg: '#05140e', spot: 'rgba(52,211,153,0.18)', hoodie: '#10b981', accent: '#34d399', bar2: '#facc15' },
+      { name: 'Crimson Studio', bg: '#16070d', spot: 'rgba(251,113,133,0.18)', hoodie: '#f43f5e', accent: '#fb7185', bar2: '#a855f7' }
+    ];
+
+    const starter = {
+      scores: [
+        { platform: 'YouTube', score: 95, avg: '55K - 190K', best: true },
+        { platform: 'Instagram Reels', score: 89, avg: '35K - 95K', best: false },
+        { platform: 'TikTok', score: 92, avg: '60K - 160K', best: false }
+      ],
+      script: "Aaj aap jo contract sign karte hain, 6 mahine mein aapki value teen guna badh sakti hai! Aksar log sirf aaj ki salary dekhte hain, lekin agar aap sahi growth formula aur high-income skills par kaam karein toh aapka graph seedha upar jata hai.",
+      caption: "TEEN GUNA", badge: "CONTRACT", mult: "x3", bar1: "ABHI", bar2: "6 MAHINE",
+      title: "6 Mahine Mein Apni Growth TEEN GUNA Kaise Karein? 📈",
+      desc: "Is video mein dekhein kaise sahi strategy se 6 mahine mein results 3x ho jate hain.\n\n#finance #growth #business #motivation"
+    };
+
+    window.onload = () => {
+      if (localStorage.getItem('av_pin')) {
+        document.getElementById('lockScreen').classList.remove('hidden');
+        document.getElementById('pinBtn').innerText = '🔒 PIN Active';
+      }
+      const k = localStorage.getItem('av_key');
+      if (k) {
+        document.getElementById('geminiKey').value = k;
+        const b = document.getElementById('apiBadge');
+        b.innerText = '● Live AI Connected'; b.classList.add('ok');
+      }
+      document.getElementById('ytToken').value = localStorage.getItem('av_yt_tok') || '';
+      renderAccs(); updateHistCount(); applyData(starter); renderQueue();
+    };
+
+    function toggleModal(id) { document.getElementById(id).classList.toggle('hidden'); }
+    function saveKey() {
+      const k = document.getElementById('geminiKey').value.trim();
+      localStorage.setItem('av_key', k);
+      const b = document.getElementById('apiBadge');
+      b.innerText = k ? '● Live AI Connected' : 'Demo Mode';
+      b.classList.toggle('ok', !!k);
+      toggleModal('apiModal');
+    }
+    function saveOAuth() {
+      localStorage.setItem('av_yt_tok', document.getElementById('ytToken').value.trim());
+      toggleModal('oauthModal');
+      alert('✅ OAuth Token saved!');
+    }
+
+    function setupPin() {
+      if (localStorage.getItem('av_pin')) {
+        if (confirm('PIN Lock hatana hai?')) { localStorage.removeItem('av_pin'); document.getElementById('pinBtn').innerText = '🔒 Set PIN'; }
+        return;
+      }
+      const p = prompt('4-digit Security PIN set karein:');
+      if (p && p.trim().length >= 4) { localStorage.setItem('av_pin', p.trim()); document.getElementById('pinBtn').innerText = '🔒 PIN Active'; }
+    }
+    function unlockApp() {
+      if (document.getElementById('pinInput').value.trim() === localStorage.getItem('av_pin')) document.getElementById('lockScreen').classList.add('hidden');
+      else alert('Galat PIN!');
+    }
+
+    function addAccount() {
+      const p = prompt('Platform (YouTube, Instagram, TikTok):', 'YouTube');
+      if (!p) return;
+      const n = prompt('Channel / Account username:');
+      if (!n || !n.trim()) return;
+      accounts.forEach(a => a.active = false);
+      accounts.push({ id: Date.now(), platform: p.trim(), name: n.trim(), active: true });
+      localStorage.setItem('av_accs', JSON.stringify(accounts));
+      renderAccs();
+    }
+    function selectAcc(id) {
+      accounts.forEach(a => a.active = (a.id === id));
+      localStorage.setItem('av_accs', JSON.stringify(accounts));
+      renderAccs();
+    }
+    function renderAccs() {
+      const el = document.getElementById('accList');
+      if (!accounts.length) { el.innerHTML = '<span style="font-size:12px; color:#94a3b8;">"+ Add Account" par click karke channels jodein.</span>'; return; }
+      el.innerHTML = accounts.map(a => `<div onclick="selectAcc(${a.id})" class="acc-chip ${a.active ? 'active' : ''}"><b>${a.name}</b> <span style="color:#94a3b8; font-size:11px;">(${a.platform})</span></div>`).join('');
+    }
+
+    function updateHistCount() { document.getElementById('histCount').innerText = '• ' + usedTopics.length + ' Used Topics Blocked'; }
+    function recordTopic(t) {
+      if (!t || usedTopics.includes(t)) return;
+      usedTopics.unshift(t); usedTopics = usedTopics.slice(0, 60);
+      localStorage.setItem('av_used', JSON.stringify(usedTopics)); updateHistCount();
+    }
+    function resetHistory() { usedTopics = []; localStorage.removeItem('av_used'); updateHistCount(); }
+
+    async function findUniqueTopic() {
+      const niche = document.getElementById('nicheSel').value;
+      const k = localStorage.getItem('av_key');
+      const btn = document.getElementById('topicBtn');
+      btn.disabled = true; btn.innerText = '⏳...';
+      if (k) {
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(k), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `Suggest ONE viral Roman Urdu/Hindi video topic for "${niche}". Never repeat these: [${usedTopics.slice(0,20).join(', ')}]. Return ONLY the topic title.` }] }] })
+          });
+          const j = await res.json();
+          const t = j.candidates[0].content.parts[0].text.trim();
+          document.getElementById('topicInp').value = t; recordTopic(t);
+          btn.disabled = false; btn.innerText = '✨ Best Topic'; return;
+        } catch (e) {}
+      }
+      const fallback = niche + ' Ka Secret Formula #' + (usedTopics.length + 1);
+      document.getElementById('topicInp').value = fallback; recordTopic(fallback);
+      btn.disabled = false; btn.innerText = '✨ Best Topic';
+    }
+
+    function setFormat(f) {
+      fmt = f;
+      const c = document.getElementById('vidCanvas'), box = document.getElementById('canvasBox');
+      if (f === 'long') {
+        c.width = 960; c.height = 540; box.classList.add('wide');
+        document.getElementById('btnLong').classList.add('active'); document.getElementById('btnShort').classList.remove('active');
+        document.getElementById('studioTitle').innerText = '● YouTube Widescreen (16:9)';
+      } else {
+        c.width = 540; c.height = 960; box.classList.remove('wide');
+        document.getElementById('btnShort').classList.add('active'); document.getElementById('btnLong').classList.remove('active');
+        document.getElementById('studioTitle').innerText = '● Dynamic Studio (9:16)';
+      }
+      drawFrame();
+    }
+
+    function rebuildScenes() {
+      const txt = document.getElementById('scriptBox').value.trim();
+      const cap = document.getElementById('inCap').value.trim() || 'TEEN GUNA';
+      const mult = document.getElementById('inMult').value.trim() || 'x3';
+      const words = txt ? txt.split(/\s+/) : ['Demo'];
+      document.getElementById('durLabel').innerText = 'Length: ~' + Math.max(5, Math.ceil(words.length / 2.3)) + ' sec (Unlimited)';
+      scenes = [];
+      for (let i = 0; i < words.length; i += 10) {
+        const chunk = words.slice(i, i + 10);
+        scenes.push({
+          caption: i === 0 ? cap : chunk.slice(0, 3).join(' ').replace(/[^a-zA-Z0-9\s]/g, '').toUpperCase() || cap,
+          ms: Math.max(2800, (chunk.length / 2.3) * 1000),
+          mult: i === 0 ? mult : ('#' + (scenes.length + 1)),
+          theme: themes[scenes.length % themes.length],
+          pose: scenes.length % 3
+        });
+      }
+      sceneIdx = 0;
+      document.getElementById('scenePill').innerText = 'Scene 1 / ' + scenes.length;
+      drawFrame();
+    }
+
+    function drawFrame(prog = 1) {
+      const c = document.getElementById('vidCanvas'), ctx = c.getContext('2d'), W = c.width, H = c.height, long = fmt === 'long';
+      if (!scenes.length) rebuildScenes();
+      const sc = scenes[sceneIdx] || scenes[0], th = sc.theme;
+      document.getElementById('themeLabel').innerText = 'Theme: ' + th.name;
+      const ease = 1 - Math.pow(1 - prog, 3);
+
+      ctx.fillStyle = th.bg; ctx.fillRect(0, 0, W, H);
+      const grad = ctx.createLinearGradient(W/2, 0, W/2, H*0.78);
+      grad.addColorStop(0, th.spot); grad.addColorStop(1, 'rgba(255,255,255,0.01)');
+      ctx.fillStyle = grad; ctx.beginPath();
+      ctx.moveTo(W/2 - (long?90:55), 0); ctx.lineTo(W/2 + (long?90:55), 0);
+      ctx.lineTo(W - (long?120:55), H*0.75); ctx.lineTo(long?120:55, H*0.75); ctx.closePath(); ctx.fill();
+
+      const cx = long ? 150 : 65, cy = long ? 110 : 250, cw = long ? 280 : 245, ch = long ? 260 : 335;
+      const px = long ? 620 : 386, py = long ? 255 : 456;
+
+      ctx.strokeStyle = th.accent; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(long?535:285, long?85:175, 175, 40, 20); ctx.stroke();
+      ctx.fillStyle = th.accent; ctx.font = '800 16px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText((document.getElementById('inBadge').value || 'CONTRACT').toUpperCase(), (long?535:285)+87, (long?85:175)+25);
+
+      ctx.fillStyle = 'rgba(18,22,38,0.92)'; ctx.strokeStyle = '#2d3554'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.roundRect(cx, cy, cw, ch, 16); ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = th.accent; ctx.beginPath(); ctx.arc(cx+35, cy, 22, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.font = '900 20px sans-serif'; ctx.fillText(String(sceneIdx+1), cx+35, cy+7);
+
+      ctx.fillStyle = th.accent; ctx.font = '900 54px sans-serif';
+      ctx.fillText(sc.mult, cx + cw*0.55, cy + ch*0.35);
+
+      const fy = cy + ch - 44, b1 = (long?50:65)*ease, b2 = (long?120:155)*ease;
+      ctx.fillStyle = '#94a3b8'; ctx.fillRect(cx+42, fy-b1, 50, b1);
+      ctx.fillStyle = th.bar2; ctx.fillRect(cx+cw-102, fy-b2, 60, b2);
+      ctx.fillStyle = '#cbd5e1'; ctx.font = '800 13px sans-serif';
+      ctx.fillText((document.getElementById('inBar1').value || 'ABHI').toUpperCase(), cx+67, fy+22);
+      ctx.fillText((document.getElementById('inBar2').value || '6 MAHINE').toUpperCase(), cx+cw-72, fy+22);
+
+      const bob = Math.sin(Date.now()/300)*3;
+      ctx.fillStyle = th.hoodie; ctx.beginPath(); ctx.roundRect(px-62, py+38+bob, 124, 125, 32); ctx.fill();
+      if (sc.pose === 1) {
+        ctx.strokeStyle = th.hoodie; ctx.lineWidth = 16; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(px-50, py+65+bob); ctx.lineTo(px-110, py+25+bob); ctx.stroke();
+      }
+      ctx.fillStyle = '#fed7aa'; ctx.beginPath(); ctx.arc(px, py+bob, 34, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#18181b'; ctx.beginPath(); ctx.arc(px, py-11+bob, 36, Math.PI*0.95, Math.PI*2.05); ctx.fill();
+      ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(px-12, py+2+bob, 10, 0, Math.PI*2); ctx.arc(px+12, py+2+bob, 10, 0, Math.PI*2); ctx.stroke();
+
+      ctx.fillStyle = '#78350f'; ctx.fillRect(px-95, py+160, 190, 44);
+      ctx.fillStyle = '#fff'; ctx.fillRect(px-45, py+145, 90, 32);
+
+      const capY = long ? H-50 : H-125;
+      const words = sc.caption.split(/\s+/), mid = Math.ceil(words.length/2);
+      const w1 = words.slice(0, mid).join(' '), w2 = words.slice(mid).join(' ');
+      ctx.font = '900 38px sans-serif';
+      if (w2) {
+        const lw = ctx.measureText(w1+' ').width, rw = ctx.measureText(w2).width, sx = (W-(lw+rw))/2;
+        ctx.textAlign = 'left'; ctx.fillStyle = '#fff'; ctx.fillText(w1+' ', sx, capY);
+        ctx.fillStyle = th.accent; ctx.fillText(w2, sx+lw, capY);
+      } else {
+        ctx.textAlign = 'center'; ctx.fillStyle = th.accent; ctx.fillText(w1, W/2, capY);
+      }
+    }
+
+    function playVideo(voice = true) {
+      stopVideo(false); rebuildScenes(); playing = true; sceneIdx = 0; sceneStart = performance.now();
+      document.getElementById('playBtn').classList.add('hidden'); document.getElementById('stopBtn').classList.remove('hidden');
+      if (voice && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(document.getElementById('scriptBox').value);
+        u.lang = 'hi-IN'; u.rate = 1.03;
+        u.onend = () => { if (playing) finishPlay(); };
+        window.speechSynthesis.speak(u);
+      }
+      function loop(now) {
+        if (!playing) return;
+        const sc = scenes[sceneIdx], el = now - sceneStart;
+        drawFrame(Math.min(1, el/800));
+        if (el >= sc.ms) {
+          if (sceneIdx < scenes.length - 1) {
+            sceneIdx++; sceneStart = now;
+            document.getElementById('scenePill').innerText = 'Scene ' + (sceneIdx+1) + ' / ' + scenes.length;
+          } else if (!voice || !window.speechSynthesis.speaking) { finishPlay(); return; }
+        }
+        animId = requestAnimationFrame(loop);
+      }
+      animId = requestAnimationFrame(loop);
+    }
+
+    function finishPlay() {
+      playing = false; cancelAnimationFrame(animId);
+      document.getElementById('playBtn').classList.remove('hidden'); document.getElementById('stopBtn').classList.add('hidden');
+      if (recording && recorder && recorder.state === 'recording') recorder.stop();
+    }
+    function stopVideo(cv = true) {
+      playing = false; cancelAnimationFrame(animId);
+      if (cv && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      document.getElementById('playBtn').classList.remove('hidden'); document.getElementById('stopBtn').classList.add('hidden');
+      if (recording && recorder && recorder.state === 'recording') recorder.stop();
+    }
+
+    function downloadVideo(cb = null) {
+      const c = document.getElementById('vidCanvas'), btn = document.getElementById('dlBtn'), badge = document.getElementById('recBadge');
+      recording = true; chunks = []; btn.disabled = true; btn.innerText = '⏳ Rendering...'; badge.classList.remove('hidden');
+      recorder = new MediaRecorder(c.captureStream(30));
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        recording = false; const blob = new Blob(chunks, { type: 'video/webm' });
+        if (cb) cb(blob);
+        else { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'autoviral-' + fmt + '.webm'; a.click(); }
+        btn.disabled = false; btn.innerText = '🎬 Download Video'; badge.classList.add('hidden');
+      };
+      recorder.start(); playVideo(true);
+    }
+
+    async function generateVideo() {
+      const niche = document.getElementById('nicheSel').value;
+      const topic = document.getElementById('topicInp').value.trim() || (niche + ' Strategy');
+      const mode = document.getElementById('lenMode').value;
+      const k = localStorage.getItem('av_key');
+      const btn = document.getElementById('genBtn');
+      recordTopic(topic);
+      if (mode === 'custom') { rebuildScenes(); return; }
+      btn.disabled = true; btn.innerText = '⏳ Creating...';
+
+      let lenPrompt = fmt === 'long' ? 'Write a detailed 350-word YouTube script.' : 'Write a punchy 65-word short script.';
+      if (mode === 'medium') lenPrompt = 'Write a 260-word script (1.5-2 mins).';
+      if (mode === 'deep') lenPrompt = 'Write a 650-word deep-dive YouTube script (4-6 mins).';
+
+      let data = JSON.parse(JSON.stringify(starter));
+      if (k) {
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(k), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `Topic: "${topic}" (${niche}). ${lenPrompt} Return ONLY raw JSON with keys: scores (array of {platform, score, avg, best}), script, caption, badge, mult, bar1, bar2, title, desc.` }] }] })
+          });
+          const j = await res.json();
+          data = JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim());
+        } catch (e) {}
+      } else {
+        data.title = topic + ' — Complete Guide 📈';
+        data.script = topic + ' ke baare mein 90% log yeh ghalti karte hain. Pehle step mein apni strategy clear karein, doosre step mein consistency rakhein, aur 6 mahine mein apni growth teen guna dekhein!';
+      }
+      applyData(data); btn.disabled = false; btn.innerText = '🚀 Auto-Create';
+    }
+
+    async function applyChange() {
+      const req = document.getElementById('revInp').value.trim();
+      if (!req) return;
+      const k = localStorage.getItem('av_key'), btn = document.getElementById('revBtn');
+      btn.disabled = true; btn.innerText = '...';
+      if (k) {
+        try {
+          const res = await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(k), {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ contents: [{ parts: [{ text: `Apply change "${req}" to script: "${document.getElementById('scriptBox').value}" and caption "${document.getElementById('inCap').value}". Return ONLY raw JSON: {script, caption, mult, title}.` }] }] })
+          });
+          const j = await res.json();
+          const u = JSON.parse(j.candidates[0].content.parts[0].text.replace(/```json|```/g, '').trim());
+          if (u.script) document.getElementById('scriptBox').value = u.script;
+          if (u.caption) document.getElementById('inCap').value = u.caption;
+          if (u.mult) document.getElementById('inMult').value = u.mult;
+          if (u.title) document.getElementById('seoTitle').value = u.title;
+        } catch (e) {}
+      } else {
+        document.getElementById('scriptBox').value += ' (' + req + ')';
+      }
+      document.getElementById('revInp').value = ''; rebuildScenes();
+      btn.disabled = false; btn.innerText = 'Apply';
+    }
+
+    function applyData(d) {
+      const best = d.scores.reduce((a, b) => a.score > b.score ? a : b);
+      document.getElementById('bestHint').innerText = '★ Best: ' + best.platform + ' (' + best.score + '/100)';
+      document.getElementById('scoresGrid').innerHTML = d.scores.map(s => `<div class="score-box ${s.platform===best.platform?'best':''}"><div style="font-size:11px;color:#94a3b8;">${s.platform}</div><div style="font-size:20px;font-weight:900;margin:3px 0;">${s.score}/100</div><div style="font-size:11px;color:#34d399;">Avg: ${s.avg}</div></div>`).join('');
+      document.getElementById('scriptBox').value = d.script;
+      document.getElementById('inCap').value = d.caption;
+      document.getElementById('inBadge').value = d.badge;
+      document.getElementById('inMult').value = d.mult;
+      document.getElementById('inBar1').value = d.bar1;
+      document.getElementById('inBar2').value = d.bar2;
+      document.getElementById('seoTitle').value = d.title;
+      document.getElementById('seoDesc').value = d.desc;
+      rebuildScenes();
+    }
+
+    function saveThumb() { drawFrame(1); const a = document.createElement('a'); a.download = 'thumb.png'; a.href = document.getElementById('vidCanvas').toDataURL(); a.click(); }
+    function copySEO() { navigator.clipboard.writeText(document.getElementById('seoTitle').value + '\n\n' + document.getElementById('seoDesc').value); alert('SEO Copied!'); }
+
+    function approveUpload() {
+      const title = document.getElementById('seoTitle').value;
+      const desc = document.getElementById('seoDesc').value;
+      const acc = accounts.find(a => a.active);
+      const target = acc ? (acc.name + ' (' + acc.platform + ')') : 'Default Account';
+      const ytTok = localStorage.getItem('av_yt_tok');
+
+      if (ytTok && (!acc || acc.platform.toLowerCase().includes('you'))) {
+        if (confirm('YouTube OAuth Token active hai! Kya video render karke seedha YouTube par upload karein?')) {
+          downloadVideo(async (blob) => {
+            const fd = new FormData();
+            fd.append('metadata', new Blob([JSON.stringify({ snippet: { title, description: desc, categoryId: '22' }, status: { privacyStatus: 'private' } })], { type: 'application/json' }));
+            fd.append('file', blob);
+            const res = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=multipart&part=snippet,status', {
+              method: 'POST', headers: { 'Authorization': 'Bearer ' + ytTok }, body: fd
+            });
+            const j = await res.json();
+            if (j.id) { addQueue(title, target, 'UPLOADED'); alert('🎉 YouTube par upload ho gayi! ID: ' + j.id); }
+            else alert('Upload Error: ' + (j.error ? j.error.message : 'Check token'));
+          });
+          return;
+        }
+      }
+      addQueue(title, target, 'APPROVED');
+      alert('✅ Video approve aur save ho gayi hai!');
+    }
+
+    function addQueue(title, target, st) {
+      queue.unshift({ title, target, st, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) });
+      localStorage.setItem('av_queue', JSON.stringify(queue.slice(0, 15)));
+      renderQueue();
+    }
+    function renderQueue() {
+      if (!queue.length) return;
+      document.getElementById('queueBox').innerHTML = queue.map(q => `<div class="q-item"><div><b>${q.title}</b><div style="font-size:10px;color:#94a3b8;">${q.target} • ${q.time}</div></div><span style="color:#34d399;font-weight:800;font-size:10px;">${q.st}</span></div>`).join('');
+    }
+    function syncDevices() {
+      const code = btoa(unescape(encodeURIComponent(JSON.stringify({ k: localStorage.getItem('av_key')||'', accs: accounts, used: usedTopics }))));
+      const inp = prompt('SYNC CODE (Copy karein ya doosre device ka code paste karein):', code);
+      if (inp && inp !== code) {
+        try {
+          const d = JSON.parse(decodeURIComponent(escape(atob(inp.trim()))));
+          if (d.k) localStorage.setItem('av_key', d.k);
+          if (d.accs) localStorage.setItem('av_accs', JSON.stringify(d.accs));
+          if (d.used) localStorage.setItem('av_used', JSON.stringify(d.used));
+          location.reload();
+        } catch (e) { alert('Invalid code'); }
+      }
+    }
+  </script>
+</body>
+</html>
