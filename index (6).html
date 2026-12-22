@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoViral Studio Pro — Autonomous AI Video Engine</title>
+<style>
+  :root {
+    --bg: #0b0f19;
+    --card: #131a2a;
+    --border: #232f4b;
+    --accent: #6366f1;
+    --accent2: #10b981;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 50px; }
+  header {
+    background: var(--card); border-bottom: 1px solid var(--border);
+    padding: 14px 20px; display: flex; justify-content: space-between; align-items: center;
+    position: sticky; top: 0; z-index: 100;
+  }
+  header h1 { margin: 0; font-size: 1.15rem; color: #fff; display: flex; align-items: center; gap: 8px; }
+  .badge { background: var(--accent); font-size: 0.7rem; padding: 3px 8px; border-radius: 99px; }
+  .container { max-width: 1100px; margin: 20px auto; padding: 0 15px; display: grid; gap: 18px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 18px;
+  }
+  .card h2 { margin: 0 0 12px; font-size: 1rem; color: #e2e8f0; border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+  label { display: block; font-size: 0.82rem; color: var(--muted); margin: 10px 0 4px; }
+  input, select, textarea {
+    width: 100%; background: #0b0f19; border: 1px solid var(--border);
+    color: #fff; padding: 10px; border-radius: 8px; font-size: 0.9rem;
+  }
+  button {
+    background: var(--accent); color: #fff; border: none; padding: 10px 16px;
+    border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 0.9rem;
+    transition: 0.2s; margin-top: 10px;
+  }
+  button:hover { opacity: 0.9; }
+  button.sec { background: #1e293b; border: 1px solid var(--border); }
+  button.green { background: var(--accent2); color: #052e16; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .topic-item {
+    background: #0b0f19; border: 1px solid var(--border); border-radius: 10px;
+    padding: 12px; margin-bottom: 10px; cursor: pointer; transition: 0.2s;
+  }
+  .topic-item:hover, .topic-item.active { border-color: var(--accent); background: #161f35; }
+  .metrics { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; font-size: 0.78rem; }
+  .pill { background: #1e293b; padding: 3px 8px; border-radius: 6px; color: #38bdf8; }
+  .pill.score { color: #4ade80; font-weight: bold; }
+  canvas {
+    width: 100%; max-width: 360px; background: #000; border-radius: 12px;
+    border: 2px solid var(--border); display: block; margin: 0 auto;
+  }
+  canvas.landscape { max-width: 100%; }
+  .status { font-size: 0.85rem; color: #fbbf24; margin-top: 8px; min-height: 20px; }
+  .acc-chip {
+    display: inline-flex; align-items: center; gap: 6px; background: #1e293b;
+    padding: 6px 10px; border-radius: 8px; font-size: 0.8rem; margin: 4px;
+  }
+  #lockScreen {
+    position: fixed; inset: 0; background: var(--bg); z-index: 999;
+    display: none; flex-direction: column; justify-content: center; align-items: center; padding: 20px;
+  }
+</style>
+</head>
+<body>
+
+<div id="lockScreen">
+  <div class="card" style="max-width:340px; width:100%; text-align:center;">
+    <h2>🔒 Studio Locked</h2>
+    <p style="font-size:0.85rem; color:var(--muted);">Apna 4-digit PIN darj karein</p>
+    <input type="password" id="unlockPinInput" placeholder="Enter PIN" style="text-align:center; font-size:1.2rem;">
+    <button onclick="unlockApp()" style="width:100%;">Unlock</button>
+  </div>
+</div>
+
+<header>
+  <h1>⚡ AutoViral Studio <span class="badge">PRO FREE</span></h1>
+  <div class="row" style="margin:0;">
+    <button class="sec" style="margin:0; padding:6px 10px; font-size:0.8rem;" onclick="setPin()">🔒 PIN Lock</button>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- STEP 1: API & ACCOUNTS -->
+  <div class="grid-2">
+    <div class="card">
+      <h2>1. Free AI Engine Setup</h2>
+      <label>Free Google Gemini API Key (AQ... ya AIzaSy... dono supported)</label>
+      <input type="password" id="apiKey" placeholder="AQ.Ab8RN6... ya AIzaSy...">
+      <div class="row">
+        <button onclick="saveAndTestKey()">Save & Test Key</button>
+        <span id="keyStatus" style="font-size:0.82rem; color:#4ade80;"></span>
+      </div>
+      <p style="font-size:0.78rem; color:var(--muted); margin-top:8px;">
+        Google ki nayi <b>AQ...</b> keys header authentication (<code>x-goog-api-key</code>) se chalti hain—yeh code ab usay full support karta hai.
+      </p>
+    </div>
+
+    <div class="card">
+      <h2>2. Connected Accounts & Niches</h2>
+      <div class="row">
+        <select id="accPlatform" style="flex:1;">
+          <option value="YouTube Shorts">YouTube Shorts</option>
+          <option value="YouTube Long">YouTube Long Video</option>
+          <option value="Instagram Reels">Instagram Reels</option>
+          <option value="TikTok">TikTok</option>
+        </select>
+        <input type="text" id="accName" placeholder="@ChannelName" style="flex:1;">
+      </div>
+      <label>Channel Niche / Category</label>
+      <input type="text" id="accNiche" placeholder="e.g. Dark Psychology, Money Facts, History, Science">
+      <button onclick="addAccount()">+ Connect Account</button>
+      <div id="accountList" style="margin-top:10px;"></div>
+    </div>
+  </div>
+
+  <!-- STEP 2: AI ANALYSIS & TOPIC SUGGESTIONS -->
+  <div class="card">
+    <h2>3. AI Viral Topic & Platform Analyzer</h2>
+    <div class="grid-2">
+      <div>
+        <label>Select Active Account</label>
+        <select id="activeAccount"></select>
+      </div>
+      <div>
+        <label>Video Format & Duration</label>
+        <select id="videoFormat">
+          <option value="short">Short / Reel (9:16 Vertical - 30-60s)</option>
+          <option value="long">Long Video (16:9 Horizontal - Detailed)</option>
+        </select>
+      </div>
+    </div>
+    <label>Reference Video Style / Link Context</label>
+    <input type="text" id="refStyle" value="2D dark animated explainer with spotlight character, upward growth charts, bold kinetic yellow/white captions, fast hook">
+    <button class="green" onclick="analyzeTopics()">🔍 Analyze & Suggest Best Topics with Viral Score</button>
+    <div class="status" id="analyzeStatus"></div>
+    <div id="topicsContainer" style="margin-top:12px;"></div>
+  </div>
+
+  <!-- STEP 3: VIDEO GENERATOR & PREVIEW -->
+  <div class="grid-2">
+    <div class="card">
+      <h2>4. Autonomous Video & Voiceover Studio</h2>
+      <label>Selected Topic</label>
+      <input type="text" id="selectedTopic" placeholder="Upar se topic select karein ya khud likhein">
+      
+      <label>AI Revision / Changes Instruction (Agar kuch badalna ho)</label>
+      <div class="row">
+        <input type="text" id="revisionPrompt" placeholder="e.g. Hook zyada shocking banao ya Urdu/Hindi mix karo" style="flex:1;">
+        <button class="sec" style="margin-top:0;" onclick="generateFullPackage(true)">🔄 Revise</button>
+      </div>
+
+      <div class="row">
+        <button class="green" onclick="generateFullPackage(false)">🎬 Generate Complete Video + SEO</button>
+        <button class="sec" onclick="playPreview()">▶️ Play Preview</button>
+        <button onclick="downloadVideo()">💾 Save Video (.webm)</button>
+      </div>
+      <div class="status" id="genStatus"></div>
+
+      <div style="margin-top:14px;">
+        <canvas id="videoCanvas" width="540" height="960"></canvas>
+      </div>
+    </div>
+
+    <!-- STEP 4: SEO, THUMBNAIL & PERMISSION UPLOAD -->
+    <div class="card">
+      <h2>5. Auto SEO, Thumbnail & Upload Permission</h2>
+      
+      <label>Generated Thumbnail (Click to Download)</label>
+      <canvas id="thumbCanvas" width="640" height="360" class="landscape" style="cursor:pointer;" onclick="downloadThumb()"></canvas>
+
+      <label>Viral Title</label>
+      <input type="text" id="seoTitle" readonly>
+
+      <label>Description</label>
+      <textarea id="seoDesc" rows="4" readonly></textarea>
+
+      <label>High-Ranking Tags</label>
+      <input type="text" id="seoTags" readonly>
+
+      <div style="margin-top:16px; padding:12px; background:#0b0f19; border:1px solid var(--accent2); border-radius:10px;">
+        <strong style="color:#4ade80; font-size:0.9rem;">✅ Ready for Upload (Waiting for Your Permission)</strong>
+        <p style="font-size:0.8rem; color:var(--muted); margin:6px 0;">
+          Video aur thumbnail ready hain. Permission dene par metadata copy ho jayega aur aapke target platform ka upload studio khul jayega.
+        </p>
+        <button class="green" style="width:100%;" onclick="approveAndUpload()">🚀 Approve & Open Platform Upload</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let accounts = JSON.parse(localStorage.getItem('avs_accounts') || '[]');
+let usedTopics = JSON.parse(localStorage.getItem('avs_used') || '[]');
+let currentScenes = [];
+
+window.onload = () => {
+  const savedKey = localStorage.getItem('avs_key');
+  if (savedKey) {
+    document.getElementById('apiKey').value = savedKey;
+    document.getElementById('keyStatus').innerText = "✓ Key Loaded";
+  }
+  if (accounts.length === 0) {
+    accounts.push({ platform: 'YouTube Shorts', name: '@MainChannel', niche: 'Psychology & Success Facts' });
+    saveAccounts();
+  }
+  renderAccounts();
+  if (localStorage.getItem('avs_pin')) {
+    document.getElementById('lockScreen').style.display = 'flex';
+  }
+};
+
+function setPin() {
+  const p = prompt("Naya 4-digit PIN set karein (khali chhorein lock hatane ke liye):");
+  if (p) { localStorage.setItem('avs_pin', p); alert("PIN Lock active ho gaya!"); }
+  else { localStorage.removeItem('avs_pin'); alert("PIN Lock hata diya gaya."); }
+}
+
+function unlockApp() {
+  const entered = document.getElementById('unlockPinInput').value;
+  if (entered === localStorage.getItem('avs_pin')) {
+    document.getElementById('lockScreen').style.display = 'none';
+  } else {
+    alert("Ghalat PIN!");
+  }
+}
+
+async function saveAndTestKey() {
+  const k = document.getElementById('apiKey').value.trim();
+  const statusEl = document.getElementById('keyStatus');
+  if (!k) return alert("API Key darj karein.");
+  localStorage.setItem('avs_key', k);
+  statusEl.style.color = "#fbbf24";
+  statusEl.innerText = "⏳ Checking AQ / Gemini key...";
+
+  try {
+    const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': k
+      },
+      body: JSON.stringify({ contents: [{ parts: [{ text: "Reply with OK" }] }] })
+    });
+    const data = await res.json();
+    if (data.error) {
+      statusEl.style.color = "#ef4444";
+      statusEl.innerText = "❌ Error: " + data.error.message;
+    } else {
+      statusEl.style.color = "#4ade80";
+      statusEl.innerText = "✅ Key Working Perfectly!";
+    }
+  } catch (err) {
+    statusEl.style.color = "#ef4444";
+    statusEl.innerText = "❌ Network Error: " + err.message;
+  }
+}
+
+function addAccount() {
+  const platform = document.getElementById('accPlatform').value;
+  const name = document.getElementById('accName').value.trim() || '@NewAccount';
+  const niche = document.getElementById('accNiche').value.trim() || 'Viral Facts';
+  accounts.push({ platform, name, niche });
+  saveAccounts();
+  renderAccounts();
+  document.getElementById('accName').value = '';
+}
+
+function removeAccount(idx) {
+  accounts.splice(idx, 1);
+  saveAccounts();
+  renderAccounts();
+}
+
+function saveAccounts() {
+  localStorage.setItem('avs_accounts', JSON.stringify(accounts));
+}
+
+function renderAccounts() {
+  const list = document.getElementById('accountList');
+  const sel = document.getElementById('activeAccount');
+  list.innerHTML = '';
+  sel.innerHTML = '';
+  accounts.forEach((a, i) => {
+    list.innerHTML += `<span class="acc-chip">${a.platform}: <b>${a.name}</b> (${a.niche}) <span style="cursor:pointer;color:#ef4444;" onclick="removeAccount(${i})">✖</span></span>`;
+    sel.innerHTML += `<option value="${i}">${a.platform} — ${a.name} (${a.niche})</option>`;
+  });
+}
+
+async function callGemini(promptText) {
+  const key = (localStorage.getItem('avs_key') || document.getElementById('apiKey').value).trim();
+  if (!key) throw new Error("Pehle upar apni Free Gemini API Key save karein!");
+
+  const res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent", {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': key
+    },
+    body: JSON.stringify({
+      contents: [{ parts: [{ text: promptText }] }],
+      generationConfig: { responseMimeType: "application/json" }
+    })
+  });
+  const data = await res.json();
+  if (data.error) throw new Error(data.error.message);
+  let raw = data.candidates[0].content.parts[0].text;
+  raw = raw.replace(/```json/g, '').replace(/```/g, '').trim();
+  return JSON.parse(raw);
+}
+
+async function analyzeTopics() {
+  const status = document.getElementById('analyzeStatus');
+  const box = document.getElementById('topicsContainer');
+  const acc = accounts[document.getElementById('activeAccount').value];
+  const format = document.getElementById('videoFormat').value;
+  status.innerText = "⏳ AI trending data aur algorithm analyze kar raha hai...";
+  box.innerHTML = '';
+
+  const prompt = `You are a viral social media strategist. Analyze the niche "${acc.niche}" for platform "${acc.platform}" (${format} video).
+Avoid these already used topics: ${usedTopics.slice(-20).join(', ')}.
+Return ONLY a valid JSON array of 4 high-retention viral video ideas. Each object must have:
+- "title": catchy topic idea
+- "viralScore": number between 82 and 99
+- "avgViews": estimated average views string (e.g. "120K - 450K")
+- "bestPlatform": best platform for this specific topic
+- "reason": 1 short sentence why it will go viral`;
+
+  try {
+    const topics = await callGemini(prompt);
+    status.innerText = "✅ Analysis Complete! Kisi bhi topic par click karein:";
+    topics.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'topic-item';
+      div.innerHTML = `<strong>🔥 ${t.title}</strong>
+        <div class="metrics">
+          <span class="pill score">Viral Score: ${t.viralScore}/100</span>
+          <span class="pill">Avg Views: ${t.avgViews}</span>
+          <span class="pill">Best For: ${t.bestPlatform}</span>
+        </div>
+        <div style="font-size:0.8rem; color:#94a3b8; margin-top:5px;">${t.reason}</div>`;
+      div.onclick = () => {
+        document.querySelectorAll('.topic-item').forEach(el => el.classList.remove('active'));
+        div.classList.add('active');
+        document.getElementById('selectedTopic').value = t.title;
+      };
+      box.appendChild(div);
+    });
+  } catch (e) {
+    status.innerText = "❌ Error: " + e.message;
+  }
+}
+
+async function generateFullPackage(isRevision) {
+  const topic = document.getElementById('selectedTopic').value.trim();
+  if (!topic) return alert("Pehle koi topic select karein ya likhein!");
+  const status = document.getElementById('genStatus');
+  const format = document.getElementById('videoFormat').value;
+  const style = document.getElementById('refStyle').value;
+  const revNote = isRevision ? document.getElementById('revisionPrompt').value : '';
+
+  status.innerText = "⏳ AI Script, 2D Visual Scenes, Thumbnail aur SEO bana raha hai...";
+
+  const sceneCount = format === 'short' ? 5 : 8;
+  const prompt = `Create a complete viral video production package for topic: "${topic}". Visual Style Reference: ${style}. ${revNote ? `Apply this user revision instruction: ${revNote}` : ''}
+Return ONLY valid JSON with:
+- "seoTitle": viral clickable title with emojis
+- "seoDescription": engaging description with hashtags
+- "seoTags": comma-separated high-ranking tags
+- "thumbnailText": 3-4 punchy words for thumbnail
+- "scenes": array of ${sceneCount} scenes. Each scene object must have:
+  - "caption": short punchy spoken line (max 12 words)
+  - "visualType": one of ["character", "chart", "spotlight", "brain", "money"]
+  - "highlightWord": 1 key word from caption to highlight in yellow`;
+
+  try {
+    const pkg = await callGemini(prompt);
+    usedTopics.push(topic);
+    localStorage.setItem('avs_used', JSON.stringify(usedTopics));
+
+    document.getElementById('seoTitle').value = pkg.seoTitle || '';
+    document.getElementById('seoDesc').value = pkg.seoDescription || '';
+    document.getElementById('seoTags').value = pkg.seoTags || '';
+    currentScenes = pkg.scenes || [];
+
+    const canvas = document.getElementById('videoCanvas');
+    if (format === 'long') {
+      canvas.width = 960; canvas.height = 540;
+      canvas.classList.add('landscape');
+    } else {
+      canvas.width = 540; canvas.height = 960;
+      canvas.classList.remove('landscape');
+    }
+
+    drawThumbnail(pkg.thumbnailText || topic);
+    if (currentScenes.length > 0) drawScene(currentScenes[0], 0);
+    status.innerText = "✅ Video, Voiceover & SEO Ready! Play Preview ya Save Video dabayein.";
+  } catch (e) {
+    status.innerText = "❌ Error: " + e.message;
+  }
+}
+
+function drawThumbnail(text) {
+  const c = document.getElementById('thumbCanvas');
+  const ctx = c.getContext('2d');
+  const grad = ctx.createRadialGradient(320, 180, 30, 320, 180, 400);
+  grad.addColorStop(0, '#1e1b4b');
+  grad.addColorStop(1, '#090d16');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, c.width, c.height);
+
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 10;
+  ctx.beginPath();
+  ctx.moveTo(60, 300); ctx.lineTo(220, 220); ctx.lineTo(360, 250); ctx.lineTo(560, 80);
+  ctx.stroke();
+
+  ctx.fillStyle = '#facc15';
+  ctx.font = 'bold 44px sans-serif';
+  ctx.textAlign = 'center';
+  const words = text.toUpperCase().split(' ');
+  ctx.fillText(words.slice(0, 3).join(' '), 320, 170);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillText(words.slice(3, 6).join(' '), 320, 230);
+}
+
+function drawScene(scene, progress) {
+  if (!scene) return;
+  const c = document.getElementById('videoCanvas');
+  const ctx = c.getContext('2d');
+  const w = c.width, h = c.height;
+
+  const grad = ctx.createRadialGradient(w/2, h*0.4, 20, w/2, h*0.4, w*0.8);
+  grad.addColorStop(0, '#1e293b');
+  grad.addColorStop(1, '#050811');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.fillStyle = 'rgba(99, 102, 241, 0.08)';
+  ctx.beginPath();
+  ctx.moveTo(w/2, 0); ctx.lineTo(w*0.15, h*0.75); ctx.lineTo(w*0.85, h*0.75);
+  ctx.fill();
+
+  const cx = w / 2, cy = h * 0.42;
+
+  if (scene.visualType === 'chart') {
+    ctx.strokeStyle = '#10b981';
+    ctx.lineWidth = 8;
+    ctx.beginPath();
+    ctx.moveTo(cx - 140, cy + 80);
+    ctx.lineTo(cx - 40, cy + 20);
+    ctx.lineTo(cx + 30, cy + 40);
+    ctx.lineTo(cx + 140, cy - 90 * Math.min(1, progress + 0.3));
+    ctx.stroke();
+  } else if (scene.visualType === 'money') {
+    ctx.fillStyle = '#facc15';
+    ctx.font = 'bold 110px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('$$$', cx, cy + 30);
+  } else {
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(cx, cy - 50, 48, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    ctx.roundRect(cx - 65, cy + 5, 130, 130, 30);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#facc15';
+    ctx.fillRect(cx - 22, cy - 58, 14, 8);
+    ctx.fillRect(cx + 8, cy - 58, 14, 8);
+  }
+
+  ctx.font = 'bold 34px sans-serif';
+  ctx.textAlign = 'center';
+  const words = (scene.caption || '').split(' ');
+  let line = '';
+  let y = h * 0.78;
+  words.forEach(word => {
+    const test = line + word + ' ';
+    if (ctx.measureText(test).width > w * 0.85) {
+      drawCaptionLine(ctx, line, cx, y, scene.highlightWord);
+      line = word + ' ';
+      y += 44;
+    } else {
+      line = test;
+    }
+  });
+  drawCaptionLine(ctx, line, cx, y, scene.highlightWord);
+}
+
+function drawCaptionLine(ctx, text, x, y, highlight) {
+  ctx.fillStyle = 'rgba(0,0,0,0.75)';
+  const width = ctx.measureText(text).width + 24;
+  ctx.fillRect(x - width/2, y - 30, width, 40);
+  ctx.fillStyle = text.toLowerCase().includes((highlight || '').toLowerCase()) ? '#facc15' : '#ffffff';
+  ctx.fillText(text.trim(), x, y);
+}
+
+function playPreview() {
+  if (!currentScenes.length) return alert("Pehle video generate karein!");
+  window.speechSynthesis.cancel();
+  let idx = 0;
+
+  function nextScene() {
+    if (idx >= currentScenes.length) return;
+    const sc = currentScenes[idx];
+    let p = 0;
+    const interval = setInterval(() => {
+      p += 0.1;
+      drawScene(sc, p);
+      if (p >= 1) clearInterval(interval);
+    }, 200);
+
+    const utter = new SpeechSynthesisUtterance(sc.caption);
+    utter.rate = 1.05;
+    utter.onend = () => { idx++; nextScene(); };
+    window.speechSynthesis.speak(utter);
+  }
+  nextScene();
+}
+
+function downloadVideo() {
+  if (!currentScenes.length) return alert("Pehle video generate karein!");
+  const canvas = document.getElementById('videoCanvas');
+  const stream = canvas.captureStream(30);
+  const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
+  const chunks = [];
+  recorder.ondataavailable = e => chunks.push(e.data);
+  recorder.onstop = () => {
+    const blob = new Blob(chunks, { type: 'video/webm' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'AutoViral_Video.webm';
+    a.click();
+  };
+  recorder.start();
+  playPreview();
+  setTimeout(() => recorder.stop(), currentScenes.length * 3200);
+}
+
+function downloadThumb() {
+  const a = document.createElement('a');
+  a.href = document.getElementById('thumbCanvas').toDataURL('image/png');
+  a.download = 'AutoViral_Thumbnail.png';
+  a.click();
+}
+
+function approveAndUpload() {
+  const title = document.getElementById('seoTitle').value;
+  const desc = document.getElementById('seoDesc').value;
+  const tags = document.getElementById('seoTags').value;
+  if (!title) return alert("Pehle video package generate karein!");
+
+  navigator.clipboard.writeText(`${title}
+
+${desc}
+
+Tags: ${tags}`);
+  const acc = accounts[document.getElementById('activeAccount').value];
+  alert(`✅ Permission Granted!
+Title, Description aur Tags clipboard par copy ho gaye hain.
+Ab ${acc.platform} upload page khul raha hai.`);
+
+  if (acc.platform.includes('YouTube')) window.open('https://studio.youtube.com', '_blank');
+  else if (acc.platform.includes('Instagram')) window.open('https://www.instagram.com', '_blank');
+  else window.open('https://www.tiktok.com/upload', '_blank');
+}
+</script>
+</body>
+</html>
